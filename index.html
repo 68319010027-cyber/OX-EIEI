@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกม OX: ธีมฟ้าพาสเทล V4 (จัดเรียงสวย)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS: ธีมสีฟ้าพาสเทล V4 (เพิ่มระยะห่าง) */
+        :root {
+            --bg-color: #f0f8ff; /* Alice Blue - พื้นหลังเบาๆ */
+            --container-color: #ffffff; /* สีขาวสะอาด */
+            --board-color: #e0f7fa; /* Light Cyan - พื้นกระดาน */
+            --x-color: #4fc3f7; /* Light Blue - X */
+            --o-color: #ffb74d; /* Light Orange - O */
+            --text-color: #37474f; /* Dark Slate Gray - ข้อความ */
+            --accent-color: #81d4fa; /* Sky Blue - เน้น */
+            --button-base: #bbdefb; /* Lighter Blue */
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif; 
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #4CAF50; /* ใช้สีเขียวสดใสสำหรับหัวข้อ */
+            margin-bottom: 25px;
+            font-weight: 700;
+            letter-spacing: 1px; /* เพิ่มความห่างตัวอักษรเล็กน้อย */
+        }
+
+        #game-container {
+            background-color: var(--container-color);
+            padding: 35px; /* เพิ่ม Padding */
+            border-radius: 20px; /* ขอบโค้งมนขึ้น */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1); 
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            margin: 20px 0; /* เพิ่ม Margin รอบ Container */
+        }
+
+        /* --- การจัดเรียงปุ่มและเพิ่มระยะห่าง --- */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px; /* เพิ่มระยะห่างระหว่างกลุ่มควบคุม */
+            margin-bottom: 30px; /* เพิ่มระยะห่างใต้กลุ่มควบคุม */
+            padding: 20px;
+            border-radius: 15px;
+            background-color: var(--board-color); 
+        }
+        
+        .controls p {
+            margin: 0;
+            font-weight: 600; 
+            color: #1a237e; 
+            padding-bottom: 5px; 
+            font-size: 1.1em;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 12px; /* เพิ่มระยะห่างระหว่างปุ่มในแนวนอน */
+            justify-content: space-between; 
+            flex-wrap: wrap; 
+        }
+        
+        /* สไตล์สำหรับปุ่มความยากที่เรียงแนวตั้ง */
+        #difficulty-group .control-group {
+            flex-direction: column; 
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 18px; /* เพิ่มขนาด Padding */
+            border: 2px solid transparent; 
+            border-radius: 10px; 
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: var(--button-base);
+            color: var(--text-color);
+            flex: 1; 
+            font-weight: 500;
+        }
+        
+        /* ปุ่มเริ่มเกมใหม่ */
+        button#reset-button {
+            margin-top: 25px; /* เพิ่มระยะห่างจากกระดาน */
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: 700;
+            padding: 16px; 
+            font-size: 1.1em;
+            border-color: transparent;
+        }
+        
+        #difficulty-group button {
+            flex: none; 
+            width: 100%;
+        }
+
+        button:hover:not(.active):not(#reset-button) {
+            background-color: #90caf9;
+            transform: translateY(-3px); /* ยกขึ้นเล็กน้อยเมื่อชี้ */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button.active {
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: 700;
+            border-color: #5d9fbb; 
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* --- ส่วนกระดานเกม --- */
+        #board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 12px; /* เพิ่มระยะห่างระหว่างช่อง */
+            width: 100%;
+            margin: 25px auto; /* เพิ่ม Margin */
+        }
+
+        .cell {
+            width: 100%;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5.5em; /* ตัวอักษรใหญ่ขึ้น */
+            font-weight: 700; 
+            background-color: var(--board-color);
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .cell[data-player="X"] { color: var(--x-color); }
+        .cell[data-player="O"] { color: var(--o-color); }
+
+        .cell.win {
+            background-color: #4CAF50; /* สีเขียวเมื่อชนะ */
+            color: white !important;
+            animation: pulse 1s infinite alternate;
+        }
+        
+        #status {
+            font-size: 1.8em; 
+            margin-bottom: 20px;
+            font-weight: 700; /* เน้นสถานะ */
+            color: #1a237e; /* สีน้ำเงินเข้ม */
+        }
+        
+        /* Media Queries สำหรับหน้าจอมือถือ */
+        @media (max-width: 600px) {
+            .cell { height: 90px; font-size: 4em; }
+            #game-container { padding: 25px; }
+            .controls { gap: 15px; padding: 15px; }
+            .control-group { flex-direction: row; } 
+            #difficulty-group .control-group { flex-direction: column; }
+            button { padding: 10px; font-size: 0.9em; }
+            button#reset-button { font-size: 1em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>เกม OX (Tic Tac Toe)</h1>
+
+        <div class="controls">
+            <p>เลือกโหมด:</p>
+            <div class="control-group">
+                <button id="mode-pvp" data-mode="pvp" class="mode-btn">เล่นกับเพื่อน</button>
+                <button id="mode-pve" data-mode="pve" class="mode-btn">เล่นกับบอท</button>
+            </div>
+
+            <div id="difficulty-group" style="display: none;">
+                <p>ระดับความยากของบอท:</p>
+                <div class="control-group">
+                    <button id="diff-easy" data-diff="easy" class="diff-btn">ง่าย</button>
+                    <button id="diff-medium" data-diff="medium" class="diff-btn">ปานกลาง</button>
+                    <button id="diff-hard" data-diff="hard" class="diff-btn">ยาก</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="status">ตาของ X</div>
+
+        <div id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+
+        <button id="reset-button">เริ่มเกมใหม่</button>
+    </div>
+
+    <script>
+        const board = Array(9).fill(null);
+        let currentPlayer = 'X';
+        let isGameActive = true;
+        let gameMode = 'pvp'; 
+        let difficulty = 'easy'; 
+
+        const statusDisplay = document.getElementById('status');
+        const cells = document.querySelectorAll('.cell');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const difficultyGroup = document.getElementById('difficulty-group');
+        const diffButtons = document.querySelectorAll('.diff-btn');
+        const resetButton = document.getElementById('reset-button');
+
+        document.getElementById('mode-pvp').classList.add('active');
+        document.getElementById('diff-easy').classList.add('active');
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], 
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], 
+            [0, 4, 8], [2, 4, 6]             
+        ];
+
+        // --- Core Game Functions ---
+
+        const handleResultValidation = () => {
+            let roundWon = false;
+            let winningCombo = null;
+            
+            for (let i = 0; i < winningConditions.length; i++) {
+                const winCondition = winningConditions[i];
+                let a = board[winCondition[0]];
+                let b = board[winCondition[1]];
+                let c = board[winCondition[2]];
+
+                if (a === null || b === null || c === null) continue;
+                if (a === b && b === c) {
+                    roundWon = true;
+                    winningCombo = winCondition;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                statusDisplay.innerHTML = `ผู้เล่น ${currentPlayer} ชนะ! 🎉`;
+                isGameActive = false;
+                winningCombo.forEach(index => {
+                    cells[index].classList.add('win');
+                });
+                return;
+            }
+
+            if (!board.includes(null)) {
+                statusDisplay.innerHTML = 'เสมอ! 🤝';
+                isGameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            statusDisplay.innerHTML = `ตาของ ${currentPlayer}`;
+            
+            if (isGameActive && gameMode === 'pve' && currentPlayer === 'O') {
+                setTimeout(handleBotMove, 500); 
+            }
+        }
+
+        const handleCellClick = (e) => {
+            const clickedCell = e.target;
+            const clickedCellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+            if (board[clickedCellIndex] !== null || !isGameActive) return;
+            if (gameMode === 'pve' && currentPlayer === 'O') return;
+
+            board[clickedCellIndex] = currentPlayer;
+            clickedCell.innerHTML = currentPlayer;
+            clickedCell.setAttribute('data-player', currentPlayer);
+
+            handleResultValidation();
+        }
+
+        // ปุ่มเริ่มเกมใหม่
+        const handleRestartGame = () => {
+            isGameActive = true;
+            currentPlayer = 'X';
+            board.fill(null);
+            statusDisplay.innerHTML = `ตาของ ${currentPlayer}`;
+            
+            cells.forEach(cell => {
+                cell.innerHTML = '';
+                cell.removeAttribute('data-player');
+                cell.classList.remove('win');
+            });
+            
+            // ตรวจสอบว่าบอทควรเริ่มไหม
+            if (gameMode === 'pve' && currentPlayer === 'O') {
+                 setTimeout(handleBotMove, 500);
+            }
+        }
+
+        // --- AI Logic (Minimax) ---
+
+        const handleBotMove = () => {
+            let bestMove = -1;
+
+            if (difficulty === 'easy') {
+                bestMove = getEasyMove();
+            } else if (difficulty === 'medium') {
+                bestMove = getMediumMove();
+            } else if (difficulty === 'hard') {
+                bestMove = getHardMove();
+            }
+
+            if (bestMove !== -1) {
+                cells[bestMove].click();
+            }
+        }
+
+        const getEasyMove = () => {
+            const availableMoves = board.map((val, index) => val === null ? index : null).filter(val => val !== null);
+            return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+        }
+
+        const getMediumMove = () => {
+            const availableMoves = board.map((val, index) => val === null ? index : null).filter(val => val !== null);
+            
+            // Win
+            for (const index of availableMoves) {
+                board[index] = 'O';
+                if (checkSpecificWin('O')) { board[index] = null; return index; }
+                board[index] = null; 
+            }
+
+            // Block
+            for (const index of availableMoves) {
+                board[index] = 'X';
+                if (checkSpecificWin('X')) { board[index] = null; return index; }
+                board[index] = null; 
+            }
+
+            return getEasyMove();
+        }
+
+        const checkSpecificWin = (player) => {
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (board[a] === player && board[b] === player && board[c] === player) return true;
+            }
+            return false;
+        }
+
+        const getHardMove = () => {
+            return minimax(board, 'O').index;
+        }
+
+        const minimax = (newBoard, player) => {
+            const availSpots = newBoard.map((val, index) => val === null ? index : null).filter(val => val !== null);
+
+            if (checkMinimaxWin(newBoard, 'X')) return { score: -10 }; 
+            if (checkMinimaxWin(newBoard, 'O')) return { score: 10 }; 
+            if (availSpots.length === 0) return { score: 0 }; 
+
+            const moves = [];
+
+            for (let i = 0; i < availSpots.length; i++) {
+                const move = {};
+                move.index = availSpots[i];
+                newBoard[availSpots[i]] = player;
+
+                if (player === 'O') {
+                    move.score = minimax(newBoard, 'X').score;
+                } else {
+                    move.score = minimax(newBoard, 'O').score;
+                }
+
+                newBoard[availSpots[i]] = null; 
+                moves.push(move);
+            }
+
+            let bestMove;
+            if (player === 'O') {
+                let bestScore = -Infinity;
+                for (let i = 0; i < moves.length; i++) {
+                    if (moves[i].score > bestScore) { bestScore = moves[i].score; bestMove = i; }
+                }
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < moves.length; i++) {
+                    if (moves[i].score < bestScore) { bestScore = moves[i].score; bestMove = i; }
+                }
+            }
+            return moves[bestMove];
+        }
+
+        const checkMinimaxWin = (board, player) => {
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (board[a] === player && board[b] === player && board[c] === player) return true;
+            }
+            return false;
+        }
+
+        // --- Event Listeners ---
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+        resetButton.addEventListener('click', handleRestartGame);
+        
+        // จัดการปุ่มโหมด
+        modeButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                gameMode = e.target.getAttribute('data-mode');
+                
+                modeButtons.forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+
+                difficultyGroup.style.display = (gameMode === 'pve') ? 'flex' : 'none';
+                
+                handleRestartGame();
+            });
+        });
+
+        // จัดการปุ่มความยาก
+        diffButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                difficulty = e.target.getAttribute('data-diff');
+                
+                diffButtons.forEach(btn => btn.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                handleRestartGame();
+            });
+        });
+
+        handleRestartGame();
+    </script>
+</body>
+</html>
